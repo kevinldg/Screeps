@@ -8,6 +8,8 @@ import {roleRepairer} from "./role.repairer";
 import {roleRoadworker} from "./role.roadworker";
 import {roleContainerCarer} from "./role.containerCarer";
 
+import {structureTower} from "./structure.tower";
+
 export function loop() {
 
     // Consts
@@ -54,9 +56,15 @@ export function loop() {
         containercarer: roleContainerCarer
     };
 
+    const structures = {
+        tower: structureTower
+    };
+
     for(const name in Game.creeps) {
         const creep = Game.creeps[name];
         roles[creep.memory.role].run(creep);
     }
+
+    structures.tower.run();
 
 }
