@@ -23,8 +23,8 @@ export function loop() {
 
     // Spawn creeps
     const CREEP_CONFIG = [
-        { role: 'harvester', limit: 3, body: [WORK, WORK, CARRY, MOVE] },
-        { role: 'carrier', limit: 2, body: [CARRY, CARRY, MOVE, MOVE] },
+        { role: 'harvester', limit: 2, body: [WORK, WORK, CARRY, MOVE] },
+        { role: 'carrier', limit: 1, body: [CARRY, CARRY, MOVE, MOVE] },
         { role: 'upgrader', limit: 2, body: [WORK, CARRY, CARRY, MOVE] },
         { role: 'repairer', limit: 0, body: [WORK, WORK, CARRY, MOVE] },
         { role: 'builder', limit: 0, body: [WORK, WORK, CARRY, MOVE] },
