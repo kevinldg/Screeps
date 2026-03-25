@@ -1,58 +1,41 @@
 export const roleCarrier = {
-    run: function (creep: Creep) {
+    run(creep: Creep) {
 
         if (creep.store.getUsedCapacity() === 0) {
             creep.memory.collecting = true;
         }
+
         if (creep.store.getFreeCapacity() === 0) {
             creep.memory.collecting = false;
         }
 
+        const source = Game.getObjectById(creep.memory.sourceId) as Source;
+
+        const container = source.pos.findInRange(FIND_STRUCTURES, 1, {
+            filter: s => s.structureType === STRUCTURE_CONTAINER
+        })[0] as StructureContainer;
+
+        const spawn = Game.spawns["Spawn"];
+
         if (creep.memory.collecting) {
-            creep.say("📦");
 
-            const droppedEnergy = creep.pos.findClosestByPath(FIND_DROPPED_RESOURCES, {
-                filter: (r) => r.resourceType === RESOURCE_ENERGY
-            });
+            const MIN_ENERGY = creep.store.getCapacity();
 
-            if (droppedEnergy) {
-                if (creep.pickup(droppedEnergy) === ERR_NOT_IN_RANGE) {
-                    creep.moveTo(droppedEnergy, { visualizePathStyle: { stroke: "#1E90FF" } });
-                }
+            if (
+                container.store[RESOURCE_ENERGY] < MIN_ENERGY &&
+                container.store.getFreeCapacity() > 0
+            ) {
                 return;
             }
 
-            const containers = creep.room.find(FIND_STRUCTURES, {
-                filter: (s: AnyStructure) =>
-                    s.structureType === STRUCTURE_CONTAINER &&
-                    s.store.getUsedCapacity(RESOURCE_ENERGY) > 0
-            }) as StructureContainer[];
-
-            const container = creep.pos.findClosestByPath(containers);
-
-            if (container) {
-                if (creep.withdraw(container, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE) {
-                    creep.moveTo(container, { visualizePathStyle: { stroke: "#1E90FF" } });
-                }
+            if (creep.withdraw(container, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE) {
+                creep.moveTo(container, { reusePath: 20 });
             }
 
-            return;
-        }
+        } else {
 
-        creep.say("🚚");
-
-        const targets = creep.room.find(FIND_STRUCTURES, {
-            filter: (structure: AnyStructure) =>
-                (
-                    structure.structureType === STRUCTURE_SPAWN ||
-                    structure.structureType === STRUCTURE_EXTENSION ||
-                    structure.structureType === STRUCTURE_TOWER
-                ) && structure.store.getFreeCapacity(RESOURCE_ENERGY) > 0
-        });
-
-        if (targets.length > 0) {
-            if (creep.transfer(targets[0], RESOURCE_ENERGY) === ERR_NOT_IN_RANGE) {
-                creep.moveTo(targets[0], { visualizePathStyle: { stroke: "#1E90FF" } });
+            if (creep.transfer(spawn, RESOURCE_ENERGY) === ERR_NOT_IN_RANGE) {
+                creep.moveTo(spawn, { reusePath: 20 });
             }
         }
     }

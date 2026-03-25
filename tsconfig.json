@@ -3,7 +3,7 @@
     "target": "ES2019",
     "module": "commonjs",
     "moduleResolution": "Node",
-    "types": ["screeps", "node"],
+    "types": ["screeps", "node", "lodash"],
     "rootDir": "src",
     "outDir": "dist"
   },
